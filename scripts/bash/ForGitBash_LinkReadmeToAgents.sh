@@ -3,6 +3,10 @@
 # Forzar a Git Bash a usar enlaces simbólicos nativos de Windows
 export MSYS=winsymlinks:nativestrict
 
+# Moverse a la raíz del repositorio sin importar desde dónde se ejecute el script
+REPO_ROOT=$(git rev-parse --show-toplevel)
+cd "$REPO_ROOT" || { echo "Error: no se pudo encontrar la raíz del repositorio."; exit 1; }
+
 echo "--- Configurando Repositorio ---"
 git config core.symlinks true
 

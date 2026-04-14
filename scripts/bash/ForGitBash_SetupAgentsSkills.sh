@@ -3,28 +3,37 @@
 # Forzar a Git Bash a usar enlaces simbólicos nativos de Windows
 export MSYS=winsymlinks:nativestrict
 
-echo "--- Configurando Repositorio ---"
-git config core.symlinks true
+# Moverse a la raíz del repositorio sin importar desde dónde se ejecute el script
+REPO_ROOT=$(git rev-parse --show-toplevel)
+cd "$REPO_ROOT" || { echo "Error: no se pudo encontrar la raíz del repositorio."; exit 1; }
 
-echo "--- Creando directorio .agents/skills/ ---"
-mkdir -p .agents/skills
+SKILLS_SRC="$REPO_ROOT/.agents/skills"
+SKILLS_DST="$HOME/.claude/skills"
 
-echo "--- Creando symlinks a skills/ ---"
-ln -sfv ../../skills/preprocesar-fuentes  .agents/skills/preprocesar-fuentes
-ln -sfv ../../skills/resumen-accionables  .agents/skills/resumen-accionables
-ln -sfv ../../skills/sintesis             .agents/skills/sintesis
-ln -sfv ../../skills/fusion               .agents/skills/fusion
-ln -sfv ../../skills/scope-doc            .agents/skills/scope-doc
-ln -sfv ../../skills/tarjeta-us           .agents/skills/tarjeta-us
-ln -sfv ../../skills/preparacion-us       .agents/skills/preparacion-us
-
-echo "--- Registrando en Git ---"
-git add .agents/
-
-echo "--- Verificando (buscando modo 120000) ---"
-git ls-files -s | grep ".agents/skills"
-if git ls-files -s | grep ".agents/skills" | grep -q "120000"; then
-    echo "¡LOGRADO! Git detectó los symlinks correctamente."
-else
-    echo "Falló. Verificar que MSYS=winsymlinks:nativestrict está activo."
+echo "--- Verificando directorios ---"
+if [ ! -d "$SKILLS_SRC" ]; then
+    echo "Error: no existe $SKILLS_SRC"
+    exit 1
 fi
+if [ ! -d "$SKILLS_DST" ]; then
+    echo "Error: no existe $SKILLS_DST"
+    exit 1
+fi
+
+echo "--- Creando symlinks en $SKILLS_DST ---"
+for skill_dir in "$SKILLS_SRC"/*/; do
+    skill_name=$(basename "$skill_dir")
+    ln -sfv "$SKILLS_SRC/$skill_name" "$SKILLS_DST/$skill_name"
+done
+
+echo ""
+echo "--- Verificando ---"
+for skill_dir in "$SKILLS_SRC"/*/; do
+    skill_name=$(basename "$skill_dir")
+    link="$SKILLS_DST/$skill_name"
+    if [ -L "$link" ] && [ -d "$link" ]; then
+        echo "OK  $skill_name -> $(readlink "$link")"
+    else
+        echo "FAIL  $skill_name"
+    fi
+done
