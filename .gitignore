@@ -1,6 +1,8 @@
 *.log
 .TmpFiles/
+Insumos/
 .kilocode/mcp.json
 .vscode/mcp.json
 .claude/settings.local.json
 .agents/skills/*-workspace/
+.atl/skill-registry.md

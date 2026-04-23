@@ -38,6 +38,7 @@ Los skills están en `skills/` (fuente de verdad) y también en `.agents/skills/
 | `fusion` | `skills/fusion/` | Integra respuestas humanas a los gaps |
 | `scope-doc` | `skills/scope-doc/` | Genera Documento de Alcance Funcional |
 | `tarjeta-us` | `skills/tarjeta-us/` | Genera tarjeta de User Story para Azure DevOps |
+| `rf-adr-generator` | `skills/rf-adr-generator/` | Genera Architecture Decision Records (ADR) desde transcripciones o documentos |
 | `preparacion-us` | `skills/preparacion-us/` | **Skill maestro**: orquesta el pipeline completo |
 
 ---
